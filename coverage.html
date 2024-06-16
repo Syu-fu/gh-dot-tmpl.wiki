@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>gh-dot-tmpl: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/Syu-fu/gh-dot-tmpl/cli.go (80.6%)</option>
+				
+				<option value="file1">github.com/Syu-fu/gh-dot-tmpl/config.go (100.0%)</option>
+				
+				<option value="file2">github.com/Syu-fu/gh-dot-tmpl/generate.go (84.0%)</option>
+				
+				<option value="file3">github.com/Syu-fu/gh-dot-tmpl/gitutils.go (100.0%)</option>
+				
+				<option value="file4">github.com/Syu-fu/gh-dot-tmpl/main.go (0.0%)</option>
+				
+				<option value="file5">github.com/Syu-fu/gh-dot-tmpl/path.go (100.0%)</option>
+				
+				<option value="file6">github.com/Syu-fu/gh-dot-tmpl/template.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "flag"
+        "fmt"
+        "io"
+        "os"
+)
+
+// version is the current version of the CLI.
+var version string
+
+// Cli represents the command-line interface.
+type Cli struct {
+        OutStream, ErrStream io.Writer
+}
+
+// CliArgs holds the parsed command-line arguments.
+type CliArgs struct {
+        ShowHelp    bool
+        ShowVersion bool
+        Templates   []string
+}
+
+// ParseArgs parses command-line arguments.
+func ParseArgs(args []string) (CliArgs, error) <span class="cov8" title="1">{
+        var cliArgs CliArgs
+
+        flags := flag.NewFlagSet("gh-dot-tmpl", flag.ContinueOnError)
+        flags.BoolVar(&amp;cliArgs.ShowHelp, "h", false, "Show help message")
+        flags.BoolVar(&amp;cliArgs.ShowHelp, "help", false, "Show help message")
+        flags.BoolVar(&amp;cliArgs.ShowVersion, "v", false, "Show version")
+        flags.BoolVar(&amp;cliArgs.ShowVersion, "version", false, "Show version")
+
+        if err := flags.Parse(args); err != nil </span><span class="cov8" title="1">{
+                // nolint: wrapcheck
+                return cliArgs, err
+        }</span>
+
+        <span class="cov8" title="1">cliArgs.Templates = flags.Args()
+
+        return cliArgs, nil</span>
+}
+
+// Run parses command-line arguments and executes the appropriate action.
+func (cli *Cli) Run() int <span class="cov8" title="1">{
+        cliArgs, err := ParseArgs(os.Args[1:])
+        if err != nil </span><span class="cov8" title="1">{
+                fmt.Fprintln(cli.ErrStream, err)
+                return 1
+        }</span>
+
+        <span class="cov8" title="1">if cliArgs.ShowHelp </span><span class="cov8" title="1">{
+                cli.usage()
+                return 0
+        }</span>
+
+        <span class="cov8" title="1">if cliArgs.ShowVersion </span><span class="cov8" title="1">{
+                fmt.Fprintf(cli.OutStream, "gh-dot-tmpl version %s\n", version)
+                return 0
+        }</span>
+
+        <span class="cov8" title="1">if len(cliArgs.Templates) == 0 </span><span class="cov8" title="1">{
+                fmt.Fprintf(cli.ErrStream, "Error: No template names provided\n")
+                cli.usage()
+
+                return 1
+        }</span>
+
+        <span class="cov0" title="0">templateName := cliArgs.Templates
+
+        err = Generate(templateName)
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Fprintf(cli.ErrStream, "Error: %s\n", err)
+                return 1
+        }</span>
+
+        <span class="cov0" title="0">return 0</span>
+}
+
+// usage prints the help message.
+func (cli *Cli) usage() <span class="cov8" title="1">{
+        fmt.Fprintf(cli.OutStream, `Usage: gh-dot-tmpl [options] [template_name...]
+
+Options:
+  -h, --help       Show help message
+  -v, --version    Show version
+
+Arguments:
+  template_name...  Names of the templates to process
+`)
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package main
+
+import (
+        "fmt"
+        "os"
+        "path/filepath"
+
+        "gopkg.in/yaml.v3"
+)
+
+// Config struct represents the configuration file structure.
+type Config struct {
+        Templates map[string]TemplateConfig `yaml:"templates"`
+}
+
+// TemplateConfig represents the mapping of template files to generated files.
+type TemplateConfig struct {
+        TemplateFile string `yaml:"template_file"`
+        OutputFile   string `yaml:"output_file"`
+}
+
+// LoadConfig reads the configuration file and unmarshals it into a Config struct.
+func LoadConfig(configPath string) (*Config, error) <span class="cov8" title="1">{
+        file, err := os.Open(configPath)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("unable to open config file: %w", err)
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var config Config
+
+        decoder := yaml.NewDecoder(file)
+        if err := decoder.Decode(&amp;config); err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("unable to decode config file: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return &amp;config, nil</span>
+}
+
+// GetConfigPath returns the path to the configuration file.
+func GetConfigPath() string <span class="cov8" title="1">{
+        configDir := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "gh-dot-tmpl")
+        if os.Getenv("XDG_CONFIG_HOME") == "" </span><span class="cov8" title="1">{
+                configDir = filepath.Join(os.Getenv("HOME"), ".config", "gh-dot-tmpl")
+        }</span>
+
+        <span class="cov8" title="1">return filepath.Join(configDir, "config.yaml")</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package main
+
+import (
+        "fmt"
+        "os"
+)
+
+func Generate(templates []string) error <span class="cov8" title="1">{
+        if !IsGitRepository() </span><span class="cov8" title="1">{
+                return fmt.Errorf("not a git repository")
+        }</span>
+
+        <span class="cov8" title="1">gitRoot, err := GetGitRoot()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">if err := os.Chdir(gitRoot); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to change directory to git root: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">user, repo, err := GetGithubUserRepo()
+        if err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">configPath := GetConfigPath()
+
+        config, err := LoadConfig(configPath)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">for _, template := range templates </span><span class="cov8" title="1">{
+                if err := processTemplate(config, template, user, repo); err != nil </span><span class="cov8" title="1">{
+                        return err
+                }</span>
+        }
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+func processTemplate(config *Config, template, user, repo string) error <span class="cov8" title="1">{
+        tempPath, err := GetTemplatePath(config, template)
+        if err != nil </span><span class="cov8" title="1">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">outputFile := config.Templates[template].OutputFile
+        if err := GenerateFileFromTemplate(tempPath, outputFile, user, repo); err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package main
+
+import (
+        "errors"
+        "os/exec"
+        "strings"
+)
+
+// Number of parts expected in the GitHub URL.
+const expectedGithubURLParts = 2
+
+// IsGitRepository checks if the current directory is a git repository.
+func IsGitRepository() bool <span class="cov8" title="1">{
+        cmd := exec.Command("git", "rev-parse", "--is-inside-work-tree")
+        cmd.Stderr = nil
+        err := cmd.Run()
+
+        return err == nil
+}</span>
+
+// GetGitRoot returns the root path of the git repository.
+func GetGitRoot() (string, error) <span class="cov8" title="1">{
+        cmd := exec.Command("git", "rev-parse", "--show-toplevel")
+
+        output, err := cmd.Output()
+        if err != nil </span><span class="cov8" title="1">{
+                return "", errors.New("not a git repository")
+        }</span>
+
+        <span class="cov8" title="1">return strings.TrimSpace(string(output)), nil</span>
+}
+
+// GetGithubUserRepo returns the GitHub username and repository name.
+func GetGithubUserRepo() (string, string, error) <span class="cov8" title="1">{
+        cmd := exec.Command("git", "config", "--get", "remote.origin.url")
+
+        output, err := cmd.Output()
+        if err != nil </span><span class="cov8" title="1">{
+                return "", "", errors.New("unable to get remote origin URL")
+        }</span>
+
+        <span class="cov8" title="1">url := strings.TrimSpace(string(output))
+        url = strings.TrimPrefix(url, "https://github.com/")
+        url = strings.TrimSuffix(url, ".git")
+
+        parts := strings.Split(url, "/")
+
+        if len(parts) != expectedGithubURLParts </span><span class="cov8" title="1">{
+                return "", "", errors.New("invalid GitHub URL")
+        }</span>
+
+        <span class="cov8" title="1">return parts[0], parts[1], nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package main
+
+import (
+        "os"
+)
+
+func main() <span class="cov0" title="0">{
+        cli := &amp;Cli{os.Stdout, os.Stderr}
+        os.Exit(cli.Run())
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package main
+
+import (
+        "fmt"
+        "os"
+        "os/user"
+        "path/filepath"
+        "strings"
+)
+
+// lookupUser is a variable for user lookup function, so it can be mocked in tests.
+var lookupUser = user.Lookup
+
+func ExpandTilde(pth string) (string, error) <span class="cov8" title="1">{
+        if pth == "" </span><span class="cov8" title="1">{
+                return "", fmt.Errorf("No Path provided")
+        }</span>
+
+        <span class="cov8" title="1">if strings.HasPrefix(pth, "~") </span><span class="cov8" title="1">{
+                pth = strings.TrimPrefix(pth, "~")
+
+                if len(pth) == 0 || strings.HasPrefix(pth, "/") </span><span class="cov8" title="1">{
+                        return os.ExpandEnv("$HOME" + pth), nil
+                }</span>
+
+                <span class="cov8" title="1">splitPth := strings.Split(pth, "/")
+                username := splitPth[0]
+
+                usr, err := lookupUser(username)
+                if err != nil </span><span class="cov8" title="1">{
+                        return "", err
+                }</span>
+
+                <span class="cov8" title="1">pathInUsrHome := strings.Join(splitPth[1:], "/")
+
+                return filepath.Join(usr.HomeDir, pathInUsrHome), nil</span>
+        }
+
+        <span class="cov8" title="1">return pth, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package main
+
+import (
+        "bytes"
+        "fmt"
+        "os"
+        "text/template"
+)
+
+// TemplateData holds the data to be inserted into the template.
+type TemplateData struct {
+        Username   string
+        Repository string
+}
+
+const permission = 0o600
+
+// GenerateFileFromTemplate generates a file from a template with the provided data.
+func GenerateFileFromTemplate(templatePath, outputPath, username, repository string) error <span class="cov8" title="1">{
+        data := TemplateData{
+                Username:   username,
+                Repository: repository,
+        }
+
+        tmpl, err := template.ParseFiles(templatePath)
+        if err != nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("failed to parse template file: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">var buf bytes.Buffer
+        if err := tmpl.Execute(&amp;buf, data); err != nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("failed to execute template: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">if err := os.WriteFile(outputPath, buf.Bytes(), permission); err != nil </span><span class="cov8" title="1">{
+                return fmt.Errorf("failed to write output file: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// GetTemplatePath returns the full path of a template file based on the config directory.
+func GetTemplatePath(config *Config, templateName string) (string, error) <span class="cov8" title="1">{
+        templatePath, err := ExpandTilde(config.Templates[templateName].TemplateFile)
+        if err != nil </span><span class="cov8" title="1">{
+                return "", err
+        }</span>
+
+        <span class="cov8" title="1">return templatePath, nil</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
